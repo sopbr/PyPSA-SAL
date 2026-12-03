@@ -1,0 +1,32 @@
+simulation:
+  timesteps: 8760     # year of hours
+  time_res: 'h'       # hourly time resolution
+  start_date: "2026-01-01"
+taxes:
+  vat: 0.21
+  energy_tax: 0.0916  # euro/kWh excl. VAT (consumer to state)
+  tax_reduction: 519.8  # euro/year excl. VAT 
+  grid_fee: 394.12     # euro/year excl. VAT (consumer to dso)
+grid_tariff:
+  contract_rate: 65.62  # euro/kW/year
+  peak_rate: 7.77 # euro/kW/month
+  fixed: 2760 # euro/year
+generators:
+  wind: 
+    capacity: 300     # MW
+    strike_price: 50 # euro/MWh
+    emission_factor: 0.0
+  gas: 
+    capacity: 200     # MW
+    fuel_price: 35    # euro/MWh_thermal
+    co2_price: 75     # euro/tCO2
+    emission_factor: 0.2
+    efficiency: 0.58
+demand:
+  load: 200           # MW
+grid:
+  v_nom: 220          # kV
+  r: 0.0922           
+  x: 0.0470
+  s_nom: 300          # MVA
+

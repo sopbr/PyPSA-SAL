@@ -1,0 +1,9 @@
+,Consumer,State,Gas Generator,Wind Generator,Retailer,DSO,TSO,Rest of World
+Consumer,,,,,,,,
+State,128557627.98388192,,8388904.23025516,24542414.604461554,,,,
+Gas Generator,,,,,27963014.100850534,,,
+Wind Generator,,10369579.531075481,,,58434320.486813225,,,
+Retailer,86397334.58766377,,,,,,,
+DSO,47688520.0,,,,,,,
+TSO,,,,,,29909961.2585435,,
+Rest of World,,,,,,,,
