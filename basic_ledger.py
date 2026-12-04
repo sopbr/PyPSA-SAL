@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
-from basic_network import create_network
 from transfers import *
+import warnings
 
 def build_actor_matrix(equations, actors):
     """
@@ -25,12 +25,13 @@ def build_actor_matrix(equations, actors):
         else:
             matrix.loc[row, col] = eq
 
-    matrix.columns = pd.MultiIndex.from_product([["Expenditure"], matrix.columns])
-    matrix.index = pd.MultiIndex.from_product([["Income"], matrix.index])
+    matrix = matrix.round(2)
+    # matrix.columns = pd.MultiIndex.from_product([["Expenditure"], matrix.columns])
+    # matrix.index = pd.MultiIndex.from_product([["Income"], matrix.index])
     return matrix
 
 
-def create_ledger(n, config):
+def create_ledger(n, market_price, config):
     """
     Create social accounting ledger from pypsa network.
     Input: 
@@ -41,10 +42,12 @@ def create_ledger(n, config):
     """
 
     # pull common parameters
-    market_price = n.buses_t.marginal_price["generator_bus"].mul(n.snapshot_weightings.objective, axis=0)
-    load = n.loads_t.p_set.mul(n.snapshot_weightings.objective, axis=0)["load"]
+    load = (n.loads_t.p_set.mul(n.snapshot_weightings.objective, axis=0)["load-wind"]
+            + n.loads_t.p_set.mul(n.snapshot_weightings.objective, axis=0)["load-gas"])
     wind_gen = n.generators_t.p["wind_generator"]
     gas_gen = n.generators_t.p["gas_generator"]
+    wind_gen_down = n.generators_t.p["wind_down"]
+    gas_gen_up = n.generators_t.p["gas_up"]
 
 
     ACTORS = [
@@ -67,20 +70,31 @@ def create_ledger(n, config):
                         load, 
                         config["taxes"]["vat"], 
                         config["taxes"]["energy_tax"], 
-                        config["taxes"]["tax_reduction"]
+                        config["taxes"]["tax_reduction"],
+                        consumer_retailer(market_price, load),
+                        consumer_dso(
+                            config["demand"]["load_gas"] + config["demand"]["load_wind"],
+                            config["taxes"]["grid_fee"],
+                            config["demand"]["household"]   
+                        )
                     ),
         (C, GG): None,
         (C, WG): None,
         (C, RT): consumer_retailer(
                         market_price, 
-                        load,
+                        load
                     ),
         (C, DSO): consumer_dso(
-                        config["demand"]["load"],
+                        config["demand"]["load_gas"] + config["demand"]["load_wind"],
                         config["taxes"]["grid_fee"],
-                        config["taxes"]["vat"]   
+                        config["demand"]["household"]   
                     ),
-        (C, TSO): None,
+        (C, TSO): consumer_tso(
+                        wind_gen_down,
+                        gas_gen_up,
+                        n.generators.at["wind_generator", "marginal_cost"],
+                        n.generators.at["gas_generator", "marginal_cost"]
+                    ),
         (C, ROW): None,
 
         # Row: State
@@ -151,18 +165,18 @@ def create_ledger(n, config):
         (DSO, DSO): None,
         (DSO, TSO): dso_tso(
                         load,
-                        config["demand"]["load"],
+                        config["demand"]["load_gas"] + config["demand"]["load_wind"],
                         config["grid_tariff"]["contract_rate"],
                         config["grid_tariff"]["peak_rate"],
                         config["grid_tariff"]["fixed"]
-        ),
+                    ),
         (DSO, ROW): None,
 
         # Row: TSO
         (TSO, C): None,
         (TSO, ST): None,
-        (TSO, GG): None,
-        (TSO, WG): None,
+        (TSO, GG): tso_gas_generator(gas_gen_up, n.generators.at["gas_generator", "marginal_cost"]),
+        (TSO, WG): tso_wind_generator(wind_gen_down, n.generators.at["wind_generator", "marginal_cost"]),
         (TSO, RT): None,
         (TSO, DSO): None,
         (TSO, TSO): None,
@@ -181,4 +195,22 @@ def create_ledger(n, config):
 
     actor_matrix = build_actor_matrix(EQUATIONS, ACTORS)
 
+    ledger_checks(actor_matrix)
+
     return actor_matrix
+
+
+def ledger_checks(l):
+    """
+    Check that basic rules of ledger hold
+    Input:
+    - l: ledger
+    """
+
+    # Check that the retailer income and expenditure are equal
+    if l["Retailer"].sum() != l.loc["Retailer"].sum():
+        warnings.warn("Retailer income and expenditure are not equal. Check ledger logic.")
+
+    # Check that TSO income and expenditure are equal
+    if l["TSO"].sum() != l.loc["TSO"].sum():
+        warnings.warn("TSO income and expenditure are not equal. Check ledger logic.")

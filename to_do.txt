@@ -8,11 +8,8 @@ added functionality
 - redispatch/balancing payments?
 - congestion rents
 - fix snapshot weightings so any time resolution could work
-- DSO fee is per household, not related to total MW of load 
-    - multiply by load / avg household load
 
 process/workflow
-- create generators to network in loop so the individual ones dont need to be hard coded
-    - same for demand
-- pass config into create_network and parse it inside
-- swap columns and rows in the ledger
+- split config -> what does the network need vs what does the ledger need
+- write test that says that tso income from redispatch and spending 
+- check decoupling between ledger and network 

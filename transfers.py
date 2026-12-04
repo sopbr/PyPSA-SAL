@@ -6,16 +6,22 @@ def consumer_retailer(market_price, load):
     # electricity market price
     return market_price.mul(load).sum()
 
-def consumer_state(load, vat, energy_tax, tax_reduction):
+def consumer_state(load, vat, energy_tax, tax_reduction, bill, grid_fee):
     # total that consumer pays to the state
     # VAT, energy tax (marginal and annual)
     pre_vat = load * 1000 * energy_tax - tax_reduction
-    return pre_vat.mul(1 + vat).sum()
+    bill_vat = bill * vat
+    grid_vat = grid_fee * vat
+    return pre_vat.mul(1 + vat).sum() + bill_vat + grid_vat
 
-def consumer_dso(max_load, grid_fee, vat):
+def consumer_dso(max_load, grid_fee, q):
     # total that consumer payes DSO
     # grid fees
-    return (grid_fee * (1+vat)) * (max_load * 500)
+    return grid_fee * (max_load / q)
+
+def consumer_tso(wind_gen_down, gas_gen_up, wind_marginal_cost, gas_marginal_cost):
+    # total consumer has to pay in tso fee to make up for redispatching
+    return tso_wind_generator(wind_gen_down, wind_marginal_cost) + tso_gas_generator(gas_gen_up, gas_marginal_cost)
 
 # ----------------------------------------------------------------------------
 # Transfers from state
@@ -72,6 +78,13 @@ def dso_tso(load, contracted_load, contract_rate, peak_rate, fixed):
 # ----------------------------------------------------------------------------
 # Transfers from TSO
 # ----------------------------------------------------------------------------
+def tso_wind_generator(wind_gen_down, marginal_cost):
+    # total the tso pays the wind generator for down regulating
+    return wind_gen_down.mul(marginal_cost).sum()
+
+def tso_gas_generator(gas_gen_up, marginal_cost):
+    # total the tso pays the gas generator for up regulating
+    return gas_gen_up.mul(marginal_cost).sum()
 
 # ----------------------------------------------------------------------------
 # Transfers from the rest of the world

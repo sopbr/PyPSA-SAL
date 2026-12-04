@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 import yaml
-from basic_network import create_network
+from basic_network import market_network, redispatch_network
 from basic_ledger import create_ledger
 
 # Read yaml
@@ -9,10 +9,14 @@ with open("configs/base.yaml") as f:
     config = yaml.safe_load(f)
 
 # Create network
-n = create_network(config)
+m = market_network(config)
+
+market_price = m.buses_t.marginal_price["single_bus"]
+
+n = redispatch_network(config, m)
 
 # Create ledger
-l = create_ledger(n, config)
+l = create_ledger(n, market_price, config)
 
 
 print("\nSocial Accounting Ledger (column pays row, synthetic EUR):")

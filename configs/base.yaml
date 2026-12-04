@@ -1,7 +1,7 @@
 simulation:
-  timesteps: 8760     # year of hours
   time_res: 'h'       # hourly time resolution
   start_date: "2026-01-01"
+  end_date: "2027-01-01"
 taxes:
   vat: 0.21
   energy_tax: 0.0916  # euro/kWh excl. VAT (consumer to state)
@@ -23,10 +23,9 @@ generators:
     emission_factor: 0.2
     efficiency: 0.58
 demand:
-  load: 200           # MW
+  load_wind: 80           # MW
+  load_gas: 100            # MW
+  household: 0.002      # MW demand per household
 grid:
   v_nom: 220          # kV
-  r: 0.0922           
-  x: 0.0470
-  s_nom: 300          # MVA
-
+  p_nom: 50          # MVA

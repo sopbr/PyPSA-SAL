@@ -34,4 +34,13 @@ def params():
         "contracted_load": 200,
         "emissions_factor": 0.2,
         "efficiency": 0.58,
+        "household_demand": 0.002 
         }
+
+@pytest.fixture
+def bill(load,price):
+    return (load * price).sum()
+
+@pytest.fixture
+def grid_bill(params):
+    return params["contracted_load"]*params["grid_fee"]/params["household_demand"]

@@ -7,25 +7,27 @@ def test_consumer_retailer(price, load):
     transfer = consumer_retailer(price, load)
     assert transfer == 25700
 
-def test_consumer_state(load, params):
-    #  ((150 * 1000 * 0.92 - 520)
-    # + (200 * 1000 * 0.92 - 520)
-    # + (180 * 1000 * 0.92 - 520)
-    # + (120 * 1000 * 0.92 - 520)) * 1.21
+def test_consumer_state(load, params, bill, grid_bill):
+    #  (((150 * 1000 * 0.92 - 520) + (200 * 1000 * 0.92 - 520) + (180 * 1000 * 0.92 - 520) + (120 * 1000 * 0.92 - 520)) * 1.21)
+    # + ((50*150) + (100*200) + (-10*180) + (0*120)) * 0.21
+    # + (394 * 200 * 500) * 0.21
+
     transfer = consumer_state(
         load, 
         params["vat"], 
         params["energy_tax"], 
-        params["tax_reduction"])
-    assert transfer == 721063.2
+        params["tax_reduction"],
+        bill,
+        grid_bill)
+    assert transfer == 9000460.2
 
 def test_consumer_dso(params):
-    # 394 * 1.21 * 200 * 500
+    # 394 * 200 * 500
     transfer = consumer_dso(
         params["contracted_load"], 
-        params["grid_fee"], 
-        params["vat"])
-    assert transfer == 47674000
+        params["grid_fee"],
+        params["household_demand"])
+    assert transfer == 39400000
 
 def test_state_wind_generator(price, generation, params):
     #  (90 - 50) * 10
