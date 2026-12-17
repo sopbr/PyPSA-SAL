@@ -1,0 +1,22 @@
+simulation:
+  time_res: 'h'       # hourly time resolution
+  start_date: "2035-01-01"
+  end_date: "2036-01-01"
+generators:
+  offwind: 
+    capacity:      # MW
+    emission_factor: 0.0
+  onwind:
+    capacity: 
+  gas: 
+    capacity: 200     # MW
+    fuel_price: 35    # euro/MWh_thermal
+    co2_price: 75     # euro/tCO2
+    emission_factor: 0.2
+    efficiency: 0.58
+  solar:
+
+demand: demand_2013
+grid:
+  v_nom: 220          # kV
+  p_nom: 50          # MVA

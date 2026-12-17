@@ -1,0 +1,12 @@
+taxes:
+  vat: 0.21
+  energy_tax: 0.0916  # euro/kWh excl. VAT (consumer to state)
+  tax_reduction: 519.8  # euro/year excl. VAT 
+  grid_fee: 394.12     # euro/year excl. VAT (consumer to dso)
+grid_tariff:
+  contract_rate: 65.62  # euro/kW/year
+  peak_rate: 7.77 # euro/kW/month
+  fixed: 2760 # euro/year
+generators:
+  wind:
+    strike_price: 50 # euro/MWh
